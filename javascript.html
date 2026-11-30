@@ -1,0 +1,69 @@
+<script>
+
+const dailyTarget = 2000;
+let meals = JSON.parse(localStorage.getItem('meals')) || [];
+
+
+const form = document.getElementById('calorie-form');
+const foodNameInput = document.getElementById('food-name');
+const caloriesInput = document.getElementById('calories');
+const foodList = document.getElementById('food-list');
+const totalCaloriesEl = document.getElementById('total-calories');
+const progressBar = document.getElementById('progress-bar');
+const clearBtn = document.getElementById('clear-btn');
+
+
+function updateUI() {
+    const totalCalories = meals.reduce((sum, item) => sum + item.calories, 0);
+    totalCaloriesEl.textContent = totalCalories;
+
+    let percentage = (totalCalories / dailyTarget) * 100;
+    if (percentage > 100) percentage = 100;
+    progressBar.style.width = `${percentage}%`;
+
+    if (totalCalories >= dailyTarget) {
+        progressBar.style.backgroundColor = '#10b981';
+    } else {
+        progressBar.style.backgroundColor = '#4f46e5';
+    }
+
+    foodList.innerHTML = '';
+    meals.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <span class="item-name">${item.name}</span>
+            <span class="item-cal">+${item.calories} kcal</span>
+        `;
+        foodList.appendChild(li);
+    });
+}
+
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const newMeal = {
+        id: Date.now(),
+        name: foodNameInput.value,
+        calories: parseInt(caloriesInput.value)
+    };
+
+    meals.push(newMeal);
+    localStorage.setItem('meals', JSON.stringify(meals));
+    
+    form.reset();
+    updateUI();
+});
+
+
+clearBtn.addEventListener('click', () => {
+    if (confirm('Are you sure you want to reset today\'s log?')) {
+        meals = [];
+        localStorage.removeItem('meals');
+        updateUI();
+    }
+});
+
+
+updateUI();
+</script>
